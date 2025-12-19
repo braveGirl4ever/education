@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>英文單字大冒險 (完整教學版)</title>
+    <style>
+        /* --- CSS 樣式設計 --- */
+        :root {
+            --primary-color: #4CAF50;
+            --primary-dark: #388E3C;
+            --secondary-color: #2c3e50;
+            --accent-color: #ff9800;
+            --danger-color: #e74c3c;
+            --bg-color: #fdfbf7;
+            --coin-color: #FFD700;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background-color: var(--bg-color);
+            color: var(--secondary-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        header { 
+            text-align: center; 
+            margin-bottom: 10px; 
+            width: 100%;
+            max-width: 650px;
+            position: relative;
+        }
+        
+        .coin-display {
+            background: #fff;
+            border: 2px solid var(--coin-color);
+            padding: 5px 15px;
+            border-radius: 50px;
+            font-weight: bold;
+            color: #f39c12;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 1.2em;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-top: 10px;
+        }
+
+        .nav-buttons {
+            display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; justify-content: center; margin-top: 15px;
+        }
+
+        button {
+            padding: 8px 20px; font-size: 15px; cursor: pointer; border: none; border-radius: 50px;
+            background-color: var(--primary-color); color: white; transition: all 0.2s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1); display: flex; align-items: center; gap: 5px; font-weight: bold;
+        }
+        button:hover { transform: translateY(-2px); opacity: 0.9; }
+        button:active { transform: translateY(0); }
+        button.secondary { background-color: #7f8c8d; }
+        button.doll-btn { background-color: #E91E63; }
+        
+        select { padding: 8px; border-radius: 8px; border: 1px solid #bbb; font-size: 16px; font-weight: bold; color: #555; }
+
+        #content-area {
+            background: #ffffff; padding: 25px; border-radius: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            width: 95%; max-width: 650px; min-height: 450px; display: flex; flex-direction: column;
+            align-items: center; justify-content: flex-start; text-align: center; position: relative; border: 3px solid #f0f0f0;
+        }
+
+        /* 娃娃樣式 */
+        .doll-container { display: flex; width: 100%; height: 400px; gap: 20px; }
+        .doll-preview { flex: 1; background: #e3f2fd; border-radius: 20px; display: flex; align-items: center; justify-content: center; border: 2px solid #bbdefb; position: relative; }
+        .doll-shop { flex: 1.5; background: #fff0f5; border-radius: 20px; border: 2px solid #f8bbd0; padding: 10px; overflow-y: auto; display: flex; flex-direction: column; }
+        .shop-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .shop-item {
+            background: white; border-radius: 10px; padding: 10px; cursor: pointer; border: 2px solid transparent;
+            display: flex; flex-direction: column; align-items: center; transition: 0.2s;
+        }
+        .shop-item:hover { border-color: #E91E63; transform: scale(1.05); }
+        .shop-item.owned { border-color: #4CAF50; background: #e8f5e9; }
+        .shop-item.wearing { border-color: #2196F3; background: #e3f2fd; box-shadow: 0 0 8px #2196F3; }
+        .item-price { font-size: 0.8em; color: #f39c12; font-weight: bold; margin-top: 5px;}
+        .item-name { font-size: 0.9em; font-weight: bold; color: #555; }
+
+        /* 列表與卡片 */
+        .vocab-list { list-style: none; padding: 0; width: 100%; text-align: left; }
+        .vocab-list li { padding: 15px; border-bottom: 1px dashed #ddd; }
+        .vocab-word { font-weight: bold; color: var(--secondary-color); font-size: 1.4em; }
+        .vocab-mnemonic { color: var(--accent-color); font-size: 0.95em; background: #fff8e1; padding: 2px 8px; border-radius: 4px; display: inline-block; margin-top: 5px;}
+        
+        .flashcard-container { perspective: 1000px; width: 100%; height: 250px; cursor: pointer; margin: 20px 0; }
+        .flashcard-inner { width: 100%; height: 100%; transition: transform 0.6s; transform-style: preserve-3d; position: relative; border-radius: 20px; border: 2px solid #eee; background: white;}
+        .flashcard-container.flipped .flashcard-inner { transform: rotateY(180deg); }
+        .flashcard-front, .flashcard-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .flashcard-back { transform: rotateY(180deg); background-color: #fffde7; border-radius: 20px; }
+        
+        .quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+        .quiz-option-btn { 
+            background: white; border: 2px solid #eee; border-radius: 12px; padding: 15px; font-size: 1.1em; cursor: pointer;
+            color: black; font-weight: bold;
+        }
+        .quiz-option-btn:hover { background: #f1f8e9; border-color: var(--primary-color); }
+        .quiz-feedback { margin-top: 15px; font-weight: bold; font-size: 1.2em; height: 1.5em;}
+        
+        .ai-btn { background-color: #2196F3; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; font-size: 0.9em; margin-left: 5px;}
+        .ai-btn:hover { background-color: #1565C0; }
+        .admin-form { background: #f0f7f4; padding: 15px; border-radius: 10px; width: 100%; box-sizing: border-box; text-align: left;}
+        input, select { padding: 8px; width: 100%; box-sizing: border-box; margin-bottom: 10px; border-radius: 5px; border: 1px solid #ccc;}
+
+        @media (max-width: 600px) {
+            .doll-container { flex-direction: column; height: auto; }
+            .doll-preview { height: 250px; }
+            .doll-shop { height: 300px; }
+            .nav-buttons { gap: 5px; }
+            button { font-size: 13px; padding: 8px 12px;}
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>英文單字大冒險</h1>
+        <div style="display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap;">
+            <select id="pack-select" onchange="loadWordPack(this.value)"></select>
+            <div class="coin-display">💰 <span id="score-display">0</span></div>
+        </div>
+    </header>
+
+    <nav class="nav-buttons">
+        <button onclick="switchMode('learn')">📖 列表</button>
+        <button onclick="switchMode('flashcard')">🎴 練習卡</button>
+        <button onclick="switchMode('quiz')">✍️ 測驗(賺錢)</button>
+        <button class="doll-btn" onclick="switchMode('doll')">🧸 我的娃娃</button>
+        <button class="secondary" onclick="switchMode('admin')">✏️ 自訂(AI)</button>
+    </nav>
+
+    <main id="content-area">
+        </main>
+
+    <script>
+        // --- ----------------------------------------------------------------------------------------------------------- ---
+        // --- -----------------------------------------------課本單字修改區----------------------------------------------- ---
+        // --- ----------------------------------------------------------------------------------------------------------- ---
+        // --- 1. 擴充後的單字庫 (每課 20 個) ---
+        const wordLibrary = {
+            "L1": [ // 基礎與動物
+                {word:"apple", definition:"蘋果", mnemonic:"阿婆 (阿婆愛吃蘋果)"},
+                {word:"ant", definition:"螞蟻", mnemonic:"俺頭 (螞蟻的頭俺看不見)"},
+                {word:"ax", definition:"斧頭", mnemonic:"欸死 (被斧頭嚇死)"},
+                {word:"alligator", definition:"短吻鱷", mnemonic:"愛理給他 (鱷魚愛理不理給他)"},
+                {word:"bag", definition:"書包", mnemonic:"貝殼 (書包裡有貝殼)"},
+                {word:"bear", definition:"熊", mnemonic:"貝爾 (貝爾被熊追)"},
+                {word:"bed", definition:"床", mnemonic:"被的 (這床是被的)"},
+                {word:"bee", definition:"蜜蜂", mnemonic:"畢 (蜜蜂畢業了)"},
+                {word:"big", definition:"大的", mnemonic:"逼個 (逼個大的出來)"},
+                {word:"bird", definition:"鳥", mnemonic:"博的 (憤怒鳥是博的)"},
+                {word:"book", definition:"書", mnemonic:"不可 (書本不可撕)"},
+                {word:"box", definition:"箱子", mnemonic:"霸氣 (箱子很霸氣)"},
+                {word:"boy", definition:"男孩", mnemonic:"玻璃 (男孩打破玻璃)"},
+                {word:"bus", definition:"公車", mnemonic:"爸死 (爸爸累死不搭公車)"},
+                {word:"bat", definition:"蝙蝠/球棒", mnemonic:"被投 (被投手丟球棒)"},
+                {word:"ball", definition:"球", mnemonic:"波 (波動的球)"},
+                {word:"cat", definition:"貓", mnemonic:"凱特 (凱特養貓)"},
+                {word:"car", definition:"車子", mnemonic:"卡 (車子卡住了)"},
+                {word:"cap", definition:"棒球帽", mnemonic:"開瓶 (用帽子開瓶)"},
+                {word:"cup", definition:"杯子", mnemonic:"卡普 (卡普喝杯子)"}
+            ],
+            "L2": [ // 人物與身體
+                {word:"dad", definition:"爸爸", mnemonic:"待的 (爸爸待的地方)"},
+                {word:"dog", definition:"狗", mnemonic:"逗 (逗狗玩)"},
+                {word:"doll", definition:"洋娃娃", mnemonic:"逗 (逗娃娃笑)"},
+                {word:"door", definition:"門", mnemonic:"豆兒 (門上有豆兒)"},
+                {word:"duck", definition:"鴨子", mnemonic:"大可 (大可不必吃鴨子)"},
+                {word:"desk", definition:"書桌", mnemonic:"得思考 (在書桌得思考)"},
+                {word:"egg", definition:"蛋", mnemonic:"欸個 (欸給我一顆蛋)"},
+                {word:"elephant", definition:"大象", mnemonic:"愛理糞 (大象不理糞)"},
+                {word:"elbow", definition:"手肘", mnemonic:"欸不 (欸不可以用手肘撞人)"},
+                {word:"fan", definition:"風扇/迷", mnemonic:"分 (風扇分開吹)"},
+                {word:"fish", definition:"魚", mnemonic:"費時 (釣魚很費時)"},
+                {word:"frog", definition:"青蛙", mnemonic:"扶老婆 (青蛙扶老婆過馬路)"},
+                {word:"girl", definition:"女孩", mnemonic:"葛格 (女孩叫哥哥)"},
+                {word:"goat", definition:"山羊", mnemonic:"夠透 (山羊皮夠透)"},
+                {word:"gift", definition:"禮物", mnemonic:"給付 (禮物要給付錢)"},
+                {word:"hand", definition:"手", mnemonic:"汗的 (手流汗的)"},
+                {word:"hat", definition:"帽子", mnemonic:"黑特 (黑特戴帽子)"},
+                {word:"head", definition:"頭", mnemonic:"黑的 (頭是黑的)"},
+                {word:"hen", definition:"母雞", mnemonic:"恨 (母雞恨老鷹)"},
+                {word:"hippo", definition:"河馬", mnemonic:"害怕 (看到河馬害怕)"}
+            ],
+            "L3": [ // 自然與昆蟲
+                {word:"ice", definition:"冰", mnemonic:"愛死 (愛死吃冰)"},
+                {word:"ink", definition:"墨水", mnemonic:"硬殼 (墨水瓶是硬殼)"},
+                {word:"igloo", definition:"冰屋", mnemonic:"一個路 (冰屋只有一個路口)"},
+                {word:"insect", definition:"昆蟲", mnemonic:"硬塞可 (昆蟲硬塞可以嗎)"},
+                {word:"jet", definition:"噴射機", mnemonic:"傑特 (傑特開飛機)"},
+                {word:"jam", definition:"果醬", mnemonic:"煎 (煎餅加果醬)"},
+                {word:"juice", definition:"果汁", mnemonic:"聚斯 (聚斯喝果汁)"},
+                {word:"jacket", definition:"夾克", mnemonic:"接客 (穿夾克接客)"},
+                {word:"kite", definition:"風箏", mnemonic:"開台 (開台放風箏)"},
+                {word:"king", definition:"國王", mnemonic:"金 (國王戴金冠)"},
+                {word:"key", definition:"鑰匙", mnemonic:"氣 (鑰匙不見很氣)"},
+                {word:"kangaroo", definition:"袋鼠", mnemonic:"看個路 (袋鼠跳著看個路)"},
+                {word:"lion", definition:"獅子", mnemonic:"來按 (獅子來按摩)"},
+                {word:"lamp", definition:"檯燈", mnemonic:"籃譜 (檯燈照籃譜)"},
+                {word:"leg", definition:"腿", mnemonic:"累格 (腿累格走不動)"},
+                {word:"lemon", definition:"檸檬", mnemonic:"類門 (檸檬堆成類似門)"},
+                {word:"monkey", definition:"猴子", mnemonic:"芒騎 (猴子騎芒果)"},
+                {word:"milk", definition:"牛奶", mnemonic:"謬克 (謬克愛喝奶)"},
+                {word:"mouse", definition:"老鼠", mnemonic:"貓死 (老鼠把貓氣死)"},
+                {word:"map", definition:"地圖", mnemonic:"美璞 (美麗的地圖)"}
+            ],
+            "L4": [ // 食物與數字
+                {word:"net", definition:"網子", mnemonic:"內特 (內特用網子)"},
+                {word:"nest", definition:"鳥巢", mnemonic:"內斯特 (鳥巢在內斯特)"},
+                {word:"nose", definition:"鼻子", mnemonic:"漏死 (鼻子漏鼻涕)"},
+                {word:"nut", definition:"堅果", mnemonic:"拿去 (堅果拿去吃)"},
+                {word:"ox", definition:"公牛", mnemonic:"阿斯 (公牛叫阿斯)"},
+                {word:"octopus", definition:"章魚", mnemonic:"阿透跑死 (章魚透支跑死)"},
+                {word:"otter", definition:"水獺", mnemonic:"阿特 (阿特是水獺)"},
+                {word:"orange", definition:"柳橙/橘色", mnemonic:"阿蓮去 (阿蓮去買橘子)"},
+                {word:"pig", definition:"豬", mnemonic:"屁股 (豬的屁股)"},
+                {word:"pen", definition:"原子筆", mnemonic:"噴 (筆水噴出來)"},
+                {word:"pan", definition:"平底鍋", mnemonic:"盤 (像盤子的鍋)"},
+                {word:"pizza", definition:"披薩", mnemonic:"披薩 (直接音譯)"},
+                {word:"queen", definition:"皇后", mnemonic:"困 (皇后被困住)"},
+                {word:"quilt", definition:"棉被", mnemonic:"Q特 (Q特的棉被)"},
+                {word:"quiz", definition:"測驗", mnemonic:"虧死 (測驗考不好虧死)"},
+                {word:"rabbit", definition:"兔子", mnemonic:"瑞比 (瑞比兔)"},
+                {word:"rat", definition:"大老鼠", mnemonic:"瑞特 (瑞特是大鼠)"},
+                {word:"red", definition:"紅色", mnemonic:"瑞的 (瑞的臉紅了)"},
+                {word:"rain", definition:"雨", mnemonic:"潤 (雨水滋潤)"},
+                {word:"robot", definition:"機器人", mnemonic:"蘿蔔 (機器人吃蘿蔔)"}
+            ],
+            "L5": [ // 交通與地點
+                {word:"sun", definition:"太陽", mnemonic:"上 (太陽上山)"},
+                {word:"snake", definition:"蛇", mnemonic:"死內褲 (蛇鑽進死內褲)"},
+                {word:"star", definition:"星星", mnemonic:"斯大 (斯大看星星)"},
+                {word:"spoon", definition:"湯匙", mnemonic:"死胖 (用湯匙吃成死胖)"},
+                {word:"tiger", definition:"老虎", mnemonic:"泰哥 (泰哥很兇)"},
+                {word:"top", definition:"頂端/陀螺", mnemonic:"踏普 (踏上top)"},
+                {word:"taxi", definition:"計程車", mnemonic:"太可惜 (沒搭到taxi太可惜)"},
+                {word:"tub", definition:"浴缸", mnemonic:"塔布 (塔布泡澡)"},
+                {word:"umbrella", definition:"雨傘", mnemonic:"俺不瑞拉 (俺不瑞拉這傘)"},
+                {word:"up", definition:"向上", mnemonic:"阿婆 (阿婆向上爬)"},
+                {word:"uncle", definition:"叔叔", mnemonic:"安口 (安口是叔叔)"},
+                {word:"under", definition:"在下面", mnemonic:"安得 (安得在樹下)"},
+                {word:"van", definition:"廂型車", mnemonic:"萬 (這車值一萬)"},
+                {word:"vest", definition:"背心", mnemonic:"威斯特 (穿背心去威斯特)"},
+                {word:"vet", definition:"獸醫", mnemonic:"威特 (獸醫叫威特)"},
+                {word:"violin", definition:"小提琴", mnemonic:"歪林 (歪林拉琴)"},
+                {word:"watch", definition:"手錶", mnemonic:"挖取 (挖取手錶)"},
+                {word:"water", definition:"水", mnemonic:"瓦特 (瓦特發明水?)"},
+                {word:"wolf", definition:"狼", mnemonic:"無夫 (狼女無夫)"},
+                {word:"web", definition:"網", mnemonic:"偉伯 (偉伯結網)"}
+            ],
+            "L6": [ // 居家與生活
+                {word:"box", definition:"箱子", mnemonic:"抱死 (抱死箱子不放)"},
+                {word:"fox", definition:"狐狸", mnemonic:"發克斯 (狐狸發克斯)"},
+                {word:"six", definition:"六", mnemonic:"希克斯 (六個希克斯)"},
+                {word:"ax", definition:"斧頭", mnemonic:"欸克斯 (拿斧頭欸克斯)"},
+                {word:"yo-yo", definition:"溜溜球", mnemonic:"有有 (有有球玩)"},
+                {word:"yak", definition:"犛牛", mnemonic:"耶克 (犛牛叫耶克)"},
+                {word:"yellow", definition:"黃色", mnemonic:"耶樓 (黃色的耶樓)"},
+                {word:"yarn", definition:"紗線", mnemonic:"樣 (紗線的樣子)"},
+                {word:"zebra", definition:"斑馬", mnemonic:"幾撥拉 (斑馬線幾撥拉)"},
+                {word:"zoo", definition:"動物園", mnemonic:"入 (入園參觀)"},
+                {word:"zipper", definition:"拉鍊", mnemonic:"雞婆 (雞婆拉拉鍊)"},
+                {word:"zero", definition:"零", mnemonic:"瑞若 (瑞若考零分)"},
+                {word:"bee", definition:"蜜蜂", mnemonic:"避 (避開蜜蜂)"},
+                {word:"tree", definition:"樹", mnemonic:"吹 (風吹樹)"},
+                {word:"knee", definition:"膝蓋", mnemonic:"泥 (膝蓋沾泥)"},
+                {word:"tea", definition:"茶", mnemonic:"替 (替我倒茶)"},
+                {word:"sea", definition:"海", mnemonic:"死 (淹死在海)"},
+                {word:"pea", definition:"豌豆", mnemonic:"皮 (豌豆皮)"},
+                {word:"key", definition:"鑰匙", mnemonic:"氣 (氣死沒鑰匙)"},
+                {word:"three", definition:"三", mnemonic:"遂 (遂意)"}
+            ],
+            "L7": [ // 動作
+                {word:"run", definition:"跑", mnemonic:"亂 (亂跑)"},
+                {word:"jump", definition:"跳", mnemonic:"將埔 (將埔跳起來)"},
+                {word:"swim", definition:"游泳", mnemonic:"死未 (游得要死未)"},
+                {word:"dance", definition:"跳舞", mnemonic:"等死 (跳舞跳到等死)"},
+                {word:"sing", definition:"唱歌", mnemonic:"醒 (唱到醒過來)"},
+                {word:"read", definition:"讀", mnemonic:"瑞的 (瑞的在讀書)"},
+                {word:"draw", definition:"畫畫", mnemonic:"抓 (抓筆畫畫)"},
+                {word:"sleep", definition:"睡覺", mnemonic:"死裡鋪 (死裡鋪床睡)"},
+                {word:"eat", definition:"吃", mnemonic:"一特 (吃這特產)"},
+                {word:"cook", definition:"煮飯", mnemonic:"哭咳 (煮到哭咳)"},
+                {word:"cry", definition:"哭", mnemonic:"快 (快哭出來)"},
+                {word:"fly", definition:"飛", mnemonic:"福來 (飛來福氣)"},
+                {word:"cut", definition:"切", mnemonic:"卡特 (卡特切菜)"},
+                {word:"dig", definition:"挖", mnemonic:"地格 (在地上挖格)"},
+                {word:"hit", definition:"打", mnemonic:"希特 (希特打人)"},
+                {word:"hop", definition:"單腳跳", mnemonic:"哈普 (哈普跳)"},
+                {word:"hug", definition:"擁抱", mnemonic:"哈哥 (哈哥擁抱)"},
+                {word:"jog", definition:"慢跑", mnemonic:"就個 (就個慢跑)"},
+                {word:"mop", definition:"拖地", mnemonic:"媽普 (媽普拖地)"},
+                {word:"sit", definition:"坐", mnemonic:"希特 (請坐希特)"}
+            ],
+            "L8": [ // 形容詞與感覺
+                {word:"bad", definition:"壞的", mnemonic:"貝的 (貝的是壞人)"},
+                {word:"good", definition:"好的", mnemonic:"鼓的 (鼓掌叫好)"},
+                {word:"happy", definition:"快樂", mnemonic:"黑皮 (happy就是黑皮)"},
+                {word:"sad", definition:"傷心", mnemonic:"殺的 (傷心殺的)"},
+                {word:"mad", definition:"生氣", mnemonic:"買的 (買不到氣死)"},
+                {word:"hot", definition:"熱", mnemonic:"好燙 (hot好燙)"},
+                {word:"cold", definition:"冷", mnemonic:"扣 (扣上外套好冷)"},
+                {word:"fat", definition:"胖", mnemonic:"肥特 (肥特很胖)"},
+                {word:"thin", definition:"瘦", mnemonic:"仙 (瘦得像仙)"},
+                {word:"tall", definition:"高", mnemonic:"透 (透天厝很高)"},
+                {word:"short", definition:"短/矮", mnemonic:"羞特 (矮得很羞特)"},
+                {word:"cute", definition:"可愛", mnemonic:"Q特 (可愛就是Q特)"},
+                {word:"cool", definition:"酷/涼", mnemonic:"褲 (這褲子很酷)"},
+                {word:"wet", definition:"濕的", mnemonic:"未特 (未特乾)"},
+                {word:"dry", definition:"乾的", mnemonic:"抓 (抓乾)"},
+                {word:"new", definition:"新的", mnemonic:"牛 (牛穿新衣)"},
+                {word:"old", definition:"舊的", mnemonic:"偶的 (偶的舊衣)"},
+                {word:"big", definition:"大", mnemonic:"逼個 (逼個大的)"},
+                {word:"fun", definition:"有趣", mnemonic:"放 (放開玩有趣)"},
+                {word:"sick", definition:"生病", mnemonic:"喜客 (生病不喜客)"}
+            ],
+            "L9": [ // 學校與文具
+                {word:"teacher", definition:"老師", mnemonic:"踢球 (老師愛踢球)"},
+                {word:"student", definition:"學生", mnemonic:"死讀騰 (學生別死讀騰)"},
+                {word:"class", definition:"班級", mnemonic:"克拉斯 (克拉斯班)"},
+                {word:"rule", definition:"尺/規則", mnemonic:"路爾 (路爾用尺)"},
+                {word:"bag", definition:"書包", mnemonic:"貝殼 (書包有貝殼)"},
+                {word:"book", definition:"書", mnemonic:"不可 (不可撕書)"},
+                {word:"pen", definition:"原子筆", mnemonic:"噴 (筆水噴)"},
+                {word:"pencil", definition:"鉛筆", mnemonic:"喷瘦 (噴瘦的鉛筆)"},
+                {word:"desk", definition:"桌子", mnemonic:"得思考 (在桌子思考)"},
+                {word:"chair", definition:"椅子", mnemonic:"切兒 (切兒坐椅)"},
+                {word:"marker", definition:"麥克筆", mnemonic:"馬克 (馬克用麥克筆)"},
+                {word:"glue", definition:"膠水", mnemonic:"咕嚕 (喝膠水咕嚕)"},
+                {word:"paper", definition:"紙", mnemonic:"配婆 (配婆婆摺紙)"},
+                {word:"map", definition:"地圖", mnemonic:"美璞 (地圖)"},
+                {word:"bell", definition:"鈴", mnemonic:"貝爾 (貝爾搖鈴)"},
+                {word:"clock", definition:"時鐘", mnemonic:"克拉克 (克拉克看鐘)"},
+                {word:"door", definition:"門", mnemonic:"豆兒 (門上有豆)"},
+                {word:"floor", definition:"地板", mnemonic:"芙蘿 (芙蘿擦地板)"},
+                {word:"wall", definition:"牆壁", mnemonic:"我 (我撞牆)"},
+                {word:"window", definition:"窗戶", mnemonic:"穩斗 (窗戶不穩抖)"}
+            ]
+        };
+
+        // --- 娃娃商品 ---
+        const shopItems = [
+            { id: 'hat_cap_red', name: '紅帽子', type: 'hat', price: 50, svg: '<path d="M70,55 Q100,20 130,55 L140,55 L60,55 Z" fill="#e74c3c" />' },
+            { id: 'hat_cap_green', name: '綠帽子', type: 'hat', price: 60, svg: '<path d="M70,55 Q100,20 130,55 L140,55 L60,55 Z" fill="#2ecc71" />' },
+            { id: 'hat_top', name: '紳士帽', type: 'hat', price: 100, svg: '<rect x="80" y="25" width="40" height="30" fill="#333" /><rect x="70" y="55" width="60" height="5" fill="#333" />' },
+            { id: 'hat_crown', name: '皇冠', type: 'hat', price: 200, svg: '<path d="M75,55 L75,35 L87,45 L100,30 L113,45 L125,35 L125,55 Z" fill="#f1c40f" />' },
+            { id: 'body_red', name: '紅T恤', type: 'body', price: 50, svg: '<path d="M70,120 L130,120 L135,160 L65,160 Z" fill="#e74c3c" />' },
+            { id: 'body_blue', name: '藍襯衫', type: 'body', price: 80, svg: '<path d="M70,120 L130,120 L135,160 L65,160 Z" fill="#3498db" /><rect x="98" y="120" width="4" height="40" fill="#fff" />' },
+            { id: 'body_dress', name: '粉洋裝', type: 'body', price: 150, svg: '<path d="M75,120 L125,120 L140,175 L60,175 Z" fill="#E91E63" />' },
+            { id: 'body_raincoat', name: '黃雨衣', type: 'body', price: 120, svg: '<path d="M70,115 L130,115 L140,170 L60,170 Z" fill="#f1c40f" />' },
+            { id: 'acc_glasses', name: '墨鏡', type: 'acc', price: 60, svg: '<g><circle cx="90" cy="70" r="8" fill="#333" /><circle cx="110" cy="70" r="8" fill="#333" /><line x1="98" y1="70" x2="102" y2="70" stroke="#333" stroke-width="2" /></g>' },
+            { id: 'acc_scarf', name: '紫色圍巾', type: 'acc', price: 40, svg: '<path d="M85,115 Q100,135 115,115" stroke="#9b59b6" stroke-width="10" fill="none" stroke-linecap="round" />' },
+            { id: 'acc_bowtie', name: '紅領結', type: 'acc', price: 35, svg: '<path d="M90,120 L100,125 L100,115 Z M110,120 L100,125 L100,115 Z" fill="#e74c3c" />' },
+            { id: 'acc_backpack', name: '書包帶', type: 'acc', price: 45, svg: '<path d="M75,120 L85,170" stroke="#d35400" stroke-width="5" /> <path d="M125,120 L115,170" stroke="#d35400" stroke-width="5" />' }
+        ];
+
+        // --- 全域變數 ---
+        let vocabularyData = []; 
+        let flashcardQueue = []; 
+        let userScore = parseInt(localStorage.getItem('userScore')) || 0;
+        let userInventory = JSON.parse(localStorage.getItem('userInventory')) || [];
+        let currentOutfit = JSON.parse(localStorage.getItem('currentOutfit')) || { hat: null, body: null, acc: null };
+        const contentArea = document.getElementById('content-area');
+        const scoreDisplay = document.getElementById('score-display');
+
+        initSystem();
+
+        function initSystem() {
+            const select = document.getElementById('pack-select');
+            let optionsHTML = '';
+            for(let i=1; i<=9; i++) { optionsHTML += `<option value="L${i}">Lesson ${i}</option>`; }
+            optionsHTML += `<option value="custom">✍️ 自訂單字</option>`;
+            select.innerHTML = optionsHTML;
+            const savedPack = localStorage.getItem('currentPackName') || 'L1';
+            select.value = savedPack;
+            loadWordPack(savedPack);
+            updateScoreDisplay();
+        }
+
+        function loadWordPack(packName) {
+            localStorage.setItem('currentPackName', packName);
+            if (packName === 'custom') {
+                const customData = JSON.parse(localStorage.getItem('myCustomVocab')) || [];
+                vocabularyData = customData;
+            } else {
+                vocabularyData = JSON.parse(JSON.stringify(wordLibrary[packName]));
+            }
+            switchMode('learn'); 
+        }
+
+        function switchMode(mode) {
+            contentArea.innerHTML = '';
+            if (mode === 'flashcard') {
+                if (vocabularyData.length === 0) contentArea.innerHTML = getEmptyState();
+                else { flashcardQueue = [...vocabularyData]; renderFlashcardMode(); }
+            } else if (mode === 'doll') {
+                renderDollMode();
+            } else {
+                switch(mode) {
+                    case 'learn': renderLearnMode(); break;
+                    case 'quiz': renderQuizMode(); break;
+                    case 'admin': renderAdminMode(); break;
+                }
+            }
+        }
+
+        function updateScore(amount) { userScore += amount; localStorage.setItem('userScore', userScore); updateScoreDisplay(); }
+        function updateScoreDisplay() { scoreDisplay.textContent = userScore; }
+
+        // --- 1. 列表模式 ---
+        function renderLearnMode() {
+            if(vocabularyData.length === 0) { contentArea.innerHTML = getEmptyState(); return; }
+            let html = '<ul class="vocab-list">';
+            vocabularyData.forEach(item => {
+                html += `<li><div style="display:flex;justify-content:space-between;"><div><span class="vocab-word">${item.word}</span> <span style="color:#888">${item.pos||''}</span></div><button style="padding:2px 8px;font-size:12px;" onclick="speak('${item.word}')">🔊</button></div><div style="margin-top:5px;">${item.definition}</div>${item.mnemonic ? `<span class="vocab-mnemonic">💡 ${item.mnemonic}</span>` : ''}</li>`;
+            });
+            contentArea.innerHTML = html + '</ul>';
+        }
+
+        // --- 2. 測驗模式 ---
+        function renderQuizMode() {
+            if (vocabularyData.length < 4) { contentArea.innerHTML = `<h3>⚠️ 單字太少</h3><p>至少要有 4 個單字才能測驗賺錢喔！</p>`; return; }
+            const correctItem = vocabularyData[Math.floor(Math.random() * vocabularyData.length)];
+            let options = [correctItem];
+            let pool = [...vocabularyData].filter(i => i !== correctItem);
+            while(options.length < 4) {
+                const r = Math.floor(Math.random() * pool.length);
+                options.push(pool[r]); pool.splice(r, 1);
+            }
+            options.sort(() => Math.random() - 0.5);
+
+            contentArea.innerHTML = `
+                <div style="width:100%">
+                    <div style="margin-bottom:10px; color:#E91E63; font-weight:bold;">答對可獲得 +10 金幣 💰</div>
+                    <h2>${correctItem.definition}</h2>
+                    <p style="color:#999; margin-bottom:20px;">${correctItem.pos||''}</p>
+                    <div class="quiz-options">
+                        ${options.map(opt => `<button class="quiz-option-btn" onclick="checkAnswer(this, '${opt.word}', '${correctItem.word}')">${opt.word}</button>`).join('')}
+                    </div>
+                    <div class="quiz-feedback" id="quiz-feedback"></div>
+                    <button style="margin-top:20px;" onclick="renderQuizMode()">下一題 ➡️</button>
+                </div>`;
+        }
+        function checkAnswer(btn, sel, cor) {
+            const fb = document.getElementById('quiz-feedback');
+            document.querySelectorAll('.quiz-option-btn').forEach(b => b.disabled = true);
+            if(sel === cor) {
+                fb.innerHTML = "✅ 答對了！金幣 +10"; fb.style.color = "green";
+                btn.style.background = "#d4edda"; speak(cor); updateScore(10);
+            } else {
+                fb.innerHTML = `❌ 答案是 ${cor}`; fb.style.color = "red";
+                btn.style.background = "#f8d7da";
+                document.querySelectorAll('.quiz-option-btn').forEach(b => { if(b.textContent===cor) b.style.background="#d4edda";});
+            }
+        }
+
+        // --- 3. 娃娃換裝模式 ---
+        function renderDollMode() {
+            const dollSVG = `
+                <svg viewBox="0 0 200 300" width="200" height="300">
+                    <rect x="85" y="100" width="30" height="50" fill="#f1c27d" /> 
+                    <circle cx="100" cy="70" r="35" fill="#f1c27d" /> 
+                    <path d="M70,120 Q100,120 130,120 L130,180 L70,180 Z" fill="#f1c27d" /> 
+                    <rect x="75" y="180" width="15" height="70" fill="#f1c27d" /> 
+                    <rect x="110" y="180" width="15" height="70" fill="#f1c27d" /> 
+                    <path d="M70,120 Q50,145 60,170" stroke="#f1c27d" stroke-width="12" fill="none" stroke-linecap="round" />
+                    <path d="M130,120 Q150,145 140,170" stroke="#f1c27d" stroke-width="12" fill="none" stroke-linecap="round" />
+                    <circle cx="90" cy="65" r="3" fill="#333" /> <circle cx="110" cy="65" r="3" fill="#333" />
+                    <path d="M90,80 Q100,90 110,80" stroke="#333" stroke-width="2" fill="none" />
+                    ${currentOutfit.body ? getSvgById(currentOutfit.body) : ''}
+                    ${currentOutfit.hat ? getSvgById(currentOutfit.hat) : ''}
+                    ${currentOutfit.acc ? getSvgById(currentOutfit.acc) : ''}
+                </svg>`;
+
+            let shopHTML = '';
+            shopItems.forEach(item => {
+                const isOwned = userInventory.includes(item.id);
+                const isWearing = Object.values(currentOutfit).includes(item.id);
+                shopHTML += `
+                    <div class="shop-item ${isOwned ? 'owned' : ''} ${isWearing ? 'wearing' : ''}" onclick="handleItemClick('${item.id}')">
+                        <svg viewBox="0 0 200 200" width="60" height="60" style="background:#f9f9f9; border-radius:5px;"><g transform="translate(0, -20) scale(1)">${item.svg}</g></svg>
+                        <div class="item-name">${item.name}</div>
+                        ${isOwned ? (isWearing ? '<span style="color:blue;font-size:0.8em">穿著中</span>' : '<span style="color:green;font-size:0.8em">已擁有</span>') : `<div class="item-price">💰 ${item.price}</div>`}
+                    </div>`;
+            });
+            contentArea.innerHTML = `
+                <h2>🧸 我的娃娃換裝間</h2>
+                <div class="doll-container">
+                    <div class="doll-preview">${dollSVG}</div>
+                    <div class="doll-shop"><div style="font-weight:bold; margin-bottom:10px; color:#E91E63;">服飾店 & 衣櫃</div><div class="shop-grid">${shopHTML}</div></div>
+                </div>`;
+        }
+        function getSvgById(id) { const item = shopItems.find(i => i.id === id); return item ? item.svg : ''; }
+        function handleItemClick(id) {
+            const item = shopItems.find(i => i.id === id);
+            if (userInventory.includes(id)) {
+                currentOutfit[item.type] = currentOutfit[item.type] === id ? null : id;
+                localStorage.setItem('currentOutfit', JSON.stringify(currentOutfit));
+                renderDollMode();
+            } else {
+                if (userScore >= item.price) {
+                    if(confirm(`購買 ${item.name}？`)) { updateScore(-item.price); userInventory.push(id); currentOutfit[item.type] = id; localStorage.setItem('userInventory', JSON.stringify(userInventory)); localStorage.setItem('currentOutfit', JSON.stringify(currentOutfit)); renderDollMode(); }
+                } else { alert("金幣不足！"); }
+            }
+        }
+
+        // --- 4. 管理與強化版 AI ---
+        function renderAdminMode() {
+            const isCustom = document.getElementById('pack-select').value === 'custom';
+            if (!isCustom) { contentArea.innerHTML = `<p>請切換到 <b>「自訂單字」</b> 才能編輯。</p>`; return; }
+            contentArea.innerHTML = `
+                <div class="admin-form">
+                    <h3>✍️ 新增單字</h3>
+                    <input id="new-word" placeholder="英文 (例如 banana)">
+                    <input id="new-def" placeholder="中文 (例如 香蕉)">
+                    <div style="display:flex; gap:5px;"><input id="new-mne" placeholder="點右邊按鈕自動生成..."><button class="ai-btn" onclick="generateSmartMnemonic()">🤖 AI 生成</button></div>
+                    <button onclick="addWord()">➕ 加入清單</button>
+                    <hr>
+                    <ul class="vocab-list">${vocabularyData.map((item, idx) => `<li><b>${item.word}</b> ${item.definition} <br><span style="font-size:0.8em;color:#e74c3c">${item.mnemonic||''}</span> <button onclick="delWord(${idx})" style="float:right;background:#ffcdd2;color:red;">刪</button></li>`).join('')}</ul>
+                </div>`;
+        }
+
+        function addWord() {
+            const w = document.getElementById('new-word').value.trim(), d = document.getElementById('new-def').value.trim(), m = document.getElementById('new-mne').value.trim();
+            if(!w || !d) return alert("請輸入英文和中文");
+            vocabularyData.push({word:w, pos:"", definition:d, mnemonic:m});
+            localStorage.setItem('myCustomVocab', JSON.stringify(vocabularyData)); renderAdminMode();
+        }
+        function delWord(idx) { vocabularyData.splice(idx, 1); localStorage.setItem('myCustomVocab', JSON.stringify(vocabularyData)); renderAdminMode(); }
+
+        // --- 🤖 強化版 AI 諧音生成器 ---
+        function generateSmartMnemonic() {
+            const wordInput = document.getElementById('new-word');
+            const mneInput = document.getElementById('new-mne');
+            let word = wordInput.value.toLowerCase().trim();
+            if (!word) { alert("請先輸入英文單字！"); return; }
+
+            // 1. 優先查內建大字典 (這裡可以放很多常見字)
+            const premiumDict = {
+                "computer": "砍劈透 (電腦被砍劈透了)", "telephone": "泰勒風 (電話像泰勒風)",
+                "camera": "看沒啦 (相機看沒啦)", "ambulance": "俺不能死 (救護車說俺不能死)",
+                "hamburger": "漢堡哥 (漢堡哥愛吃)", "schedule": "死給就 (行程表死給就)",
+                "pregnant": "撲來個男的 (懷孕撲來個男的)", "economy": "依靠農民 (經濟依靠農民)",
+                "pest": "拍死它 (害蟲拍死它)", "lawyer": "撈油 (律師撈油水)"
+            };
+
+            if (premiumDict[word]) {
+                mneInput.value = premiumDict[word];
+                return;
+            }
+
+            // 2. 演算法拼音 (如果字典沒有)
+            // 將常見音節替換成中文
+            let sound = word;
+            sound = sound.replace(/tion/g, "神");
+            sound = sound.replace(/sion/g, "神");
+            sound = sound.replace(/ment/g, "門特");
+            sound = sound.replace(/ing/g, "硬");
+            sound = sound.replace(/er/g, "耳");
+            sound = sound.replace(/ly/g, "哩");
+            
+            // 字母/音節映射表
+            const map = {
+                'b': '爸', 'p': '婆', 'm': '媽', 'f': '佛',
+                'd': '大', 't': '踢', 'n': '拿', 'l': '拉',
+                'g': '哥', 'k': '科', 'h': '喝', 'j': '姐',
+                'q': 'Q', 'x': '吸', 'r': '弱', 'z': '日',
+                's': '死', 'w': '我', 'y': '爺', 'v': '威',
+                'a': '阿', 'e': '欸', 'i': '伊', 'o': '喔', 'u': '屋'
+            };
+
+            let result = "";
+            for (let char of sound) {
+                if (map[char]) result += map[char];
+                else result += char; // 保持原字 (如中文替換過的)
+            }
+
+            // 3. 自動造句邏輯
+            const randomContexts = [
+                `(${result}，真好記)`,
+                `(看到這個就想到${result})`,
+                `(諧音：${result})`,
+                `(每天${result})`
+            ];
+            const context = randomContexts[Math.floor(Math.random() * randomContexts.length)];
+
+            mneInput.value = result + " " + context;
+        }
+
+        function speak(txt) { if('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(txt); u.rate=0.8; window.speechSynthesis.speak(u); }}
+        
+        function renderFlashcardMode() {
+             if (flashcardQueue.length === 0) { contentArea.innerHTML = `<h3>🎉 完成！</h3><button onclick="switchMode('flashcard')">🔄 再一次</button>`; return; }
+             const item = flashcardQueue[0];
+             contentArea.innerHTML = `
+                <div style="width:100%">
+                    <p>剩餘：${flashcardQueue.length}</p>
+                    <div class="flashcard-container" onclick="this.classList.toggle('flipped')">
+                        <div class="flashcard-inner">
+                            <div class="flashcard-front"><h1>${item.word}</h1><button onclick="speak('${item.word}');event.stopPropagation()">🔊</button></div>
+                            <div class="flashcard-back"><h2>${item.definition}</h2><p style="color:#E91E63">${item.mnemonic||''}</p></div>
+                        </div>
+                    </div>
+                    <div style="display:flex;gap:10px;justify-content:center;"><button style="background:#ff7043" onclick="nextCard(false)">❌ 不熟</button><button style="background:#8bc34a" onclick="nextCard(true)">✅ 熟了</button></div>
+                </div>`;
+        }
+        function nextCard(ok) { const item = flashcardQueue.shift(); if(!ok) flashcardQueue.push(item); renderFlashcardMode(); }
+        function getEmptyState() { return `<p>這裡沒有單字資料喔。</p>`; }
+    </script>
+</body>
+</html>
